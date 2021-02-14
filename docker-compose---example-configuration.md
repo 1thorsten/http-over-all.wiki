@@ -36,7 +36,7 @@ volumes:
 ```
 
 # example.env
-CRYPT_KEY=2+oHyXHtwC6uxkliy4/ebM5aITT4eF9L2+Sf4YyIVUU=\n%
+```
 PERIODIC_JOB_INTERVAL=10
 PROXY_MAX_SIZE=100m
 PROXY_INACTIVE=1h
@@ -91,7 +91,7 @@ DOCKER_1_NAME=docker_ubuntu
 #SMB_1_DAV=true
 #SMB_1_DAV_AUTH=1thorsten:webdav
 #SMB_1_DAV_METHODS=PUT DELETE MKCOL COPY MOVE
-````
+```
 
 # crypt_key.env
 ```
