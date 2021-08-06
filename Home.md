@@ -61,13 +61,12 @@ You can do this by defining the CRYPT_KEY in a different configuration file (for
 
 ## SMB
 ### Options
-
 | ENV-Variable | Description | required |
 | -------------| ------------| ---------|
 | SMB_[COUNT]_USER | - | x | 
 | SMB_[COUNT]_PASS | - | x | 
 | SMB_[COUNT]_SHARE | e.g. //10.23.4.161/data | x | 
-| SMB_[COUNT]_OPTS | e.g. vers=3.0 | - |
+| SMB_[COUNT]_OPTS | e.g. vers=3.0,noserverino  | - |
 
 General Options: yes
 
@@ -220,6 +219,8 @@ URL (relative): /resource/folder1/folder2/file.suffix?view
 
 The content will be shown highlighted and with line numbers. Thanks to Prism.js.
 
+It is also possible to highlight specific lines -> ?view&l=1,5-10
+
 ## encrypt resources
 URL (relative): /resource/folder1/folder2/file.suffix?share
 
@@ -244,4 +245,24 @@ Sometime you need to know your real internal ip address (e.g. if you are in a co
 
 ```bash
 curl http://[http-over-all:8338]/func/remote-ip
+```
+## func/encrypt-ip
+encrypt the given message depending on the requesting host. 
+Only the requesting host is able to decrypt the encrypted message. 
+
+```bash
+curl http://[http-over-all:8338]/func/encrypt?m=message2encrypt
+```
+
+It is also possible to create an encrypted message for another host. Then the decryption works only on that host
+```bash
+curl http://[http-over-all:8338]/func/encrypt?h=192.168.15.14&m=message2encrypt
+```
+
+## func/decrypt-ip
+decrypt the given message.
+Only the requesting host is able to decrypt the encrypted message.
+
+```bash
+curl http://[http-over-all:8338]/func/decrypt?m=encryptedMessage
 ```
