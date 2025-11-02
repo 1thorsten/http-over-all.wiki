@@ -95,10 +95,12 @@ General Options: yes
 ### Options
 CACHE is set to false, because the resources are lying on the local drive.
 
-| ENV-Variable            | Description                                                      | required |
-|-------------------------|------------------------------------------------------------------|----------|
-| GIT_[COUNT]_REPO_URL    | e.g. https://[user]:[pass]@bitbucket.company.de/scm/sof/repo.git | x        | 
-| GIT_[COUNT]_REPO_BRANCH | branch name (default: master)                                    | -        |
+| ENV-Variable                 | Description                                                      | required |
+|------------------------------|------------------------------------------------------------------|----------|
+| GIT_[COUNT]_REPO_URL         | e.g. https://[user]:[pass]@bitbucket.company.de/scm/sof/repo.git | x        | 
+| GIT_[COUNT]_REPO_BRANCH      | branch name (default: master)                                    | -        |
+| GIT_[COUNT]_SHALLOW_CLONE    | true (only clone one branch) or false (default: false)           | -        |
+| GIT_[COUNT]_SEPARATE_GIT_DIR | true (outside the repo) or false (default: false)                | -        |
 
 General Options: yes
 
@@ -116,15 +118,16 @@ that a shell is executed, the defaults (.bashrc) as well.
 METHOD 'COPY' uses docker cp, so no operating system is required (should be faster that TAR). EXCL is applied after the
 content is copied.
 
-| ENV-Variable            | Description                                                        | required |
-|-------------------------|--------------------------------------------------------------------|----------|
-| DOCKER_[COUNT]_IMAGE    | e.g. ubuntu                                                        | x        |
-| DOCKER_[COUNT]_TAG      | tag (default: latest)                                              | -        |
-| DOCKER_[COUNT]_USER     | if access to registry requires authentication                      | -        |
-| DOCKER_[COUNT]_PASS     | if access to registry requires authentication                      | -        |
-| DOCKER_[COUNT]_METHOD   | method for synchronizing data (TAR,COPY)                           | x        |
-| DOCKER_[COUNT]_SRC_DIRS | dirs to extract from the container (default: DOCKER-VAR WORKSPACE) | -        |
-| DOCKER_[COUNT]_EXCL     | paths to exclude (e.g. proc/* dev/* sys/*)                         | -        |
+| ENV-Variable               | Description                                                         | required |
+|----------------------------|---------------------------------------------------------------------|----------|
+| DOCKER_[COUNT]_IMAGE       | e.g. ubuntu                                                         | x        |
+| DOCKER_[COUNT]_TAG         | tag (default: latest)                                               | -        |
+| DOCKER_[COUNT]_USER        | if access to registry requires authentication                       | -        |
+| DOCKER_[COUNT]_PASS        | if access to registry requires authentication                       | -        |
+| DOCKER_[COUNT]_DIGEST_PATH | path for persisting digest information (sha256-key of the image)    | -        |
+| DOCKER_[COUNT]_EXCL        | paths to exclude (e.g. proc/* dev/* sys/*)                          | -        |
+| DOCKER_[COUNT]_SRC_DIRS    | dirs to extract from the container (default: DOCKER-VAR WORKSPACE)  | -        |
+| DOCKER_[COUNT]_SYNC_ALWAYS | sync data always, if the dir is mounted externally (default: false) | -        |
 
 General Options: yes
 ## PROXY
@@ -142,12 +145,13 @@ Proxy (mode: direct) supports websockets.
 |------------------------------|--------------------------------------------------------------------------------------------------|----------|
 | PROXY_[COUNT]_NAME           | resource name (shown in root dir)                                                                | x        | 
 | PROXY_[COUNT]_URL            | e.g http:/x.x.x.x/resource/ or http://unix:/var/run/docker.sock:/                                | x        | 
+| PROXY_[COUNT]_CHECK          | URL to check (default: PROXY_[COUNT]_URL), false for not checking                                | -        | 
 | PROXY_[COUNT]_AUTH           | user:password (basic auth)                                                                       | -        |
 | PROXY_[COUNT]_CACHE_TIME     | cache content, and how to cache - e.g. 1d (one day)                                              | -        |
 | PROXY_[COUNT]_HTTP_ROOT_SHOW | show the content in the root directory (default: true)                                           | -        | 
 | PROXY_[COUNT]_IP_RESTRICTION | [ip restriction](http://nginx.org/en/docs/http/ngx_http_access_module.html) (default: allow all) | -        | 
-| PROXY_[COUNT]_LOG_ACCESS     | access_log -> file, device (/dev/stdout) off (default: off)                                      | -        | 
-| PROXY_[COUNT]_LOG_ERROR      | error_log -> file, device (/dev/stdout) off (default: /dev/stdout)                               | -        | 
+| PROXY_[COUNT]_LOG_ACCESS     | access_log -> file, device (/dev/stdout), off (default: off)                                     | -        | 
+| PROXY_[COUNT]_LOG_ERROR      | error_log -> file, device (/dev/stdout), off (default: /dev/stdout)                              | -        | 
 | PROXY_[COUNT]_MODE           | cache (default for non unix-sockets) or direct (default for unix-sockets)                        | -        | 
 
 General Options: no
@@ -155,18 +159,19 @@ General Options: no
 ## NFS
 ### Options
 On the server that provides the nfs share you have to edit the /etc/exports accordingly.
-```
+```bash
 /etc/exports:
 /mnt/data/downloads 10.40.4.33(async,no_subtree_check,rw,all_squash,anonuid=1000,anongid=1000)
 ```
 Reload the configuration afterwards:
 ```bash
-exportfs -rs
+exportfs -ra
 ```
 
 | ENV-Variable      | Description            | required |
 |-------------------|------------------------|----------|
-| NFS_[COUNT]_SHARE | e.g. 10.23.4.161:/home | x        | 
+| NFS_[COUNT]_SHARE | e.g. 10.23.4.161:/home | x        |
+| NFS_[COUNT]_OPTS  | e.g. vers=3,nolock,tcp | -        |
 
 General Options: yes
 
@@ -201,6 +206,7 @@ Options for all resources
 | [RES]_HTTP_LOG_ACCESS                 | access_log -> file, device (/dev/stdout) off (default: off)                                      | -        | 
 | [RES]_HTTP_LOG_ERROR                  | error_log -> file, device (/dev/stdout) off (default: /dev/stdout)                               | -        |
 | [RES]_PERMITTED_RESOURCES             | absolute path of permitted resource file                                                         | -        |
+| [RES]_STOP_ON_ERROR                   | avoid starting webserver and set http-over-all to error (default: false)                         | -        |
 | [RES]_SUB_DIR_PATH_1++                | restrict acccess to this path (relative)                                                         | -        |
 | [RES]_SUB_DIR_NAME_1++                | accessible name                                                                                  | -        |
 | [RES]_SUB_DIR_PERMITTED_RESOURCES_1++ | absolute path of permitted resource file                                                         | -        |
@@ -211,6 +217,7 @@ Options for all resources
 |-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
 | CONNECTED_URLS        | use in connected configuration, force-update via HTTP calls the URLs in parallel (e.g. https://ipaddres-other-nodeX:4334/force-update, https://ipaddres-other-nodeY:4334/force-update) | -        |
 | CRYPT_KEY             | key for encrypting and decrypting                                                                                                                                                      | x        |
+| HTTP_SERVER_START     | start nginx server (default: true)                                                                                                                                                     | -        |
 | PERIODIC_JOB_INTERVAL | interval for processing periodic jobs (default: 5m). Infinity = inf                                                                                                                    | -        |
 | PROXY_MAX_SIZE        | maximum size of the proxy cache (default: 10g)                                                                                                                                         | -        |
 | PROXY_INACTIVE        | data that are not accessed during the time get removed (default: 1d)                                                                                                                   | -        |
@@ -254,6 +261,7 @@ Generate your own CRYPT_KEY:
 docker run --rm php:cli-alpine php -r 'echo "CRYPT_KEY:".base64_encode(openssl_random_pseudo_bytes(32))."\n";'
 ```
 # <a name="additions"></a>Additions
+
 ## func/encrypt-msg
 encrypt the given message depending on the requesting host.
 Only the requesting host is able to decrypt the encrypted message.
@@ -277,7 +285,7 @@ Options:
 
 ```bash
 curl 'http://[http-over-all:8338]/func/encrypt-msg?h=192.168.15.14&m=message2encrypt&v=now +10 min'
-curl -X POST -H "Content-Type: text/plain" --data "this is the message" 'http://[http-over-all:8338]/func/encrypt-msg?h=192.168.15.14&m=message2encrypt&v=now +10 min'
+curl -X POST -H "Content-Type: text/plain" --data "this is the message" 'http://[http-over-all:8338]/func/encrypt-msg?h=192.168.15.14&v=now +10 min'
 ```
 
 ## func/decrypt-msg
@@ -293,7 +301,7 @@ curl -X POST -H "Content-Type: text/plain" --data 'encryptedMessage' 'http://[ht
 
 ## func/remote-ip
 
-Show ip address from the requestor.
+Show ip address from the  requester.
 Sometimes you need to know your real internal ip address (e.g. if you are in a container with its own virtual network)
 
 ```bash
@@ -302,7 +310,7 @@ curl http://[http-over-all:8338]/func/remote-ip
 
 ## func/show-headers
 
-Show all headers from the requestor request.
+Show all headers from the requester request.
 
 ```bash
 curl http://[http-over-all:8338]/func/show-headers
